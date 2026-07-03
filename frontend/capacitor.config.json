@@ -1,0 +1,16 @@
+{
+  "appId": "com.pdfforge.app",
+  "appName": "PDFForge",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#131B2E",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    }
+  }
+}

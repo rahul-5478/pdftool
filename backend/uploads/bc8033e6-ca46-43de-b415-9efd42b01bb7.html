@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maquette — AI Interior & Exterior Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --clay:#b5613f;
+    --clay-deep:#8c4530;
+    --sage:#6b7a5e;
+    --cream:#f3eee4;
+    --paper:#fbf8f1;
+    --charcoal:#262220;
+    --line:#dcd3c2;
+    --gold:#c9a35a;
+    --radius:2px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cream);
+    color:var(--charcoal);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  a{color:inherit;}
+
+  /* ---------- Nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(243,238,228,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px; max-width:1180px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Fraunces', serif; font-weight:600; font-size:22px;
+    letter-spacing:-0.02em;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo span{color:var(--clay);}
+  .logo .mark{
+    width:10px; height:10px; background:var(--clay); display:inline-block;
+    transform:rotate(45deg);
+  }
+  .navlinks{display:flex; gap:36px; font-size:14px; font-weight:500;}
+  .navlinks a{text-decoration:none; color:var(--charcoal); opacity:.75; transition:opacity .2s;}
+  .navlinks a:hover{opacity:1;}
+  .navcta{
+    font-size:13px; font-weight:600; padding:10px 20px;
+    background:var(--charcoal); color:var(--paper); border:none; border-radius:var(--radius);
+    cursor:pointer; letter-spacing:.02em;
+  }
+  @media(max-width:780px){ .navlinks{display:none;} }
+
+  /* ---------- Hero ---------- */
+  .hero{padding:64px 0 40px;}
+  .hero-grid{display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center;}
+  @media(max-width:900px){ .hero-grid{grid-template-columns:1fr;} }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--clay-deep); margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:24px; height:1px; background:var(--clay-deep);}
+  h1{
+    font-family:'Fraunces', serif; font-weight:500; font-size:clamp(40px,5vw,62px);
+    line-height:1.02; letter-spacing:-0.01em; margin-bottom:22px;
+  }
+  h1 em{font-style:italic; color:var(--clay);}
+  .hero p.lead{font-size:17px; line-height:1.6; color:#4a4540; max-width:460px; margin-bottom:30px;}
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--clay); color:#fff; border:none; padding:15px 28px;
+    font-size:14px; font-weight:600; border-radius:var(--radius); cursor:pointer;
+    letter-spacing:.01em; transition:background .2s;
+  }
+  .btn-primary:hover{background:var(--clay-deep);}
+  .btn-ghost{
+    background:transparent; border:1px solid var(--charcoal); padding:15px 28px;
+    font-size:14px; font-weight:600; border-radius:var(--radius); cursor:pointer;
+  }
+  .stat-row{display:flex; gap:34px; margin-top:38px;}
+  .stat-row div{font-family:'JetBrains Mono', monospace;}
+  .stat-num{font-size:22px; font-weight:500; color:var(--charcoal);}
+  .stat-label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#857f74; margin-top:2px;}
+
+  /* ---- before/after slider (signature element) ---- */
+  .slider-card{
+    position:relative; border-radius:var(--radius); overflow:hidden;
+    box-shadow:0 30px 60px -20px rgba(38,34,32,.35);
+    border:1px solid var(--line);
+    aspect-ratio:4/3;
+    background:#222;
+  }
+  .ba-img{
+    position:absolute; inset:0; width:100%; height:100%;
+    background-size:cover; background-position:center;
+  }
+  .ba-before{
+    background:
+      linear-gradient(rgba(40,35,30,.18), rgba(40,35,30,.18)),
+      repeating-linear-gradient(135deg,#8a8378 0 18px,#9a9388 18px 36px);
+    filter:grayscale(.5) brightness(.85);
+  }
+  .ba-after{
+    background:
+      linear-gradient(135deg,#c97a4d,#7c8a6a 60%,#b5613f);
+  }
+  .ba-after::after{
+    content:''; position:absolute; inset:0;
+    background-image:
+      linear-gradient(0deg, rgba(0,0,0,.15), transparent 40%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 2px, transparent 2px 60px);
+  }
+  .ba-clip{
+    position:absolute; inset:0; width:50%; overflow:hidden;
+  }
+  .ba-handle{
+    position:absolute; top:0; bottom:0; left:50%;
+    width:2px; background:#fff; cursor:ew-resize; transform:translateX(-1px);
+  }
+  .ba-handle .grip{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:42px; height:42px; background:#fff; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; gap:4px;
+    box-shadow:0 6px 16px rgba(0,0,0,.25);
+  }
+  .ba-handle .grip span{width:2px; height:14px; background:var(--charcoal); display:block;}
+  .ba-tag{
+    position:absolute; top:16px; font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    padding:6px 12px; border-radius:20px; color:#fff; backdrop-filter:blur(4px);
+  }
+  .ba-tag.before-tag{left:16px; background:rgba(0,0,0,.4);}
+  .ba-tag.after-tag{right:16px; background:rgba(181,97,63,.85);}
+
+  /* ---------- Marquee divider ---------- */
+  .marquee{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--charcoal); color:var(--cream); overflow:hidden; padding:14px 0;
+  }
+  .marquee-track{display:flex; gap:48px; white-space:nowrap; animation:scroll 28s linear infinite; font-family:'JetBrains Mono', monospace; font-size:13px; letter-spacing:.05em;}
+  .marquee-track span{opacity:.8;}
+  @keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* ---------- Feature grid ---------- */
+  .section{padding:96px 0;}
+  .section-head{max-width:560px; margin-bottom:56px;}
+  .section-head .eyebrow{margin-bottom:14px;}
+  h2{font-family:'Fraunces', serif; font-weight:500; font-size:clamp(30px,3.4vw,42px); line-height:1.08;}
+  .section-head p{color:#4a4540; font-size:16px; margin-top:14px; line-height:1.6;}
+
+  .feature-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line);}
+  @media(max-width:900px){ .feature-grid{grid-template-columns:repeat(2,1fr);} }
+  @media(max-width:540px){ .feature-grid{grid-template-columns:1fr;} }
+  .feature{
+    background:var(--paper); padding:34px 26px; min-height:220px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    cursor:pointer; transition:background .25s;
+    position:relative;
+  }
+  .feature:hover{background:#fff;}
+  .feature .fnum{font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--clay); letter-spacing:.05em;}
+  .feature h3{font-family:'Fraunces', serif; font-weight:500; font-size:20px; margin:14px 0 8px;}
+  .feature p{font-size:13.5px; color:#6b655d; line-height:1.5;}
+  .feature .ficon{
+    position:absolute; top:30px; right:26px; width:36px; height:36px;
+    border:1px solid var(--line); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+
+  /* ---------- Live demo studio ---------- */
+  .studio{
+    background:var(--charcoal); color:var(--paper); border-radius:6px; overflow:hidden;
+  }
+  .studio-inner{display:grid; grid-template-columns:340px 1fr; }
+  @media(max-width:860px){ .studio-inner{grid-template-columns:1fr;} }
+  .studio-panel{padding:36px 30px; border-right:1px solid rgba(255,255,255,.1);}
+  @media(max-width:860px){ .studio-panel{border-right:none; border-bottom:1px solid rgba(255,255,255,.1);} }
+  .studio-panel h4{font-family:'JetBrains Mono', monospace; font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--gold); margin-bottom:18px;}
+  .mode-toggle{display:flex; gap:0; border:1px solid rgba(255,255,255,.18); border-radius:30px; padding:3px; margin-bottom:26px;}
+  .mode-toggle button{
+    flex:1; background:none; border:none; color:var(--paper); padding:9px 0; font-size:13px;
+    border-radius:24px; cursor:pointer; font-weight:500; opacity:.6;
+  }
+  .mode-toggle button.active{background:var(--paper); color:var(--charcoal); opacity:1;}
+
+  .swatch-label{font-size:12px; opacity:.65; margin:18px 0 10px;}
+  .style-chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    border:1px solid rgba(255,255,255,.2); background:transparent; color:var(--paper);
+    font-size:12.5px; padding:8px 14px; border-radius:20px; cursor:pointer; transition:.2s;
+  }
+  .chip.active{background:var(--clay); border-color:var(--clay);}
+
+  .color-row{display:flex; gap:10px; margin-top:8px;}
+  .dot{width:24px; height:24px; border-radius:50%; cursor:pointer; border:2px solid transparent;}
+  .dot.active{border-color:#fff;}
+
+  .upload-box{
+    margin-top:26px; border:1px dashed rgba(255,255,255,.3); border-radius:6px;
+    padding:18px; text-align:center; font-size:12.5px; opacity:.8; cursor:pointer;
+  }
+  .upload-box:hover{opacity:1; border-color:rgba(255,255,255,.5);}
+  #fileInput{display:none;}
+
+  .generate-btn{
+    width:100%; margin-top:24px; background:var(--clay); color:#fff; border:none;
+    padding:14px 0; border-radius:4px; font-weight:600; font-size:14px; cursor:pointer;
+  }
+  .generate-btn:disabled{opacity:.5; cursor:default;}
+
+  .studio-canvas{position:relative; min-height:440px; display:flex; align-items:center; justify-content:center; background:#1c1a18;}
+  .canvas-img{
+    width:100%; height:100%; position:absolute; inset:0; background-size:cover; background-position:center;
+    transition:filter 1.4s ease, opacity .6s ease;
+  }
+  .canvas-placeholder{
+    position:relative; z-index:2; text-align:center; color:rgba(255,255,255,.45); font-size:13px; padding:0 30px;
+  }
+  .canvas-placeholder svg{margin-bottom:14px; opacity:.5;}
+  .loading-bar{
+    position:absolute; bottom:0; left:0; height:3px; background:var(--gold); width:0%;
+    transition:width 2.2s linear; z-index:3;
+  }
+  .canvas-tag{
+    position:absolute; top:18px; left:18px; font-family:'JetBrains Mono', monospace; font-size:11px;
+    background:rgba(0,0,0,.5); padding:6px 12px; border-radius:20px; z-index:3; letter-spacing:.05em;
+  }
+
+  /* ---------- Testimonials / footer CTA ---------- */
+  .cta-band{background:var(--clay); color:#fff; text-align:center; padding:90px 32px; border-radius:6px;}
+  .cta-band h2{color:#fff;}
+  .cta-band p{max-width:480px; margin:16px auto 30px; opacity:.9; font-size:15px;}
+  .cta-band .btn-primary{background:#fff; color:var(--clay-deep);}
+  .cta-band .btn-primary:hover{background:var(--cream);}
+
+  footer{padding:50px 0 70px; border-top:1px solid var(--line); margin-top:40px;}
+  .foot-grid{display:flex; justify-content:space-between; flex-wrap:wrap; gap:30px;}
+  .foot-grid .logo{margin-bottom:10px;}
+  .foot-cols{display:flex; gap:60px; flex-wrap:wrap;}
+  .foot-cols h5{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#9a948a; margin-bottom:12px;}
+  .foot-cols a{display:block; font-size:13.5px; margin-bottom:8px; text-decoration:none; opacity:.8;}
+  .foot-cols a:hover{opacity:1;}
+  .foot-bottom{margin-top:50px; font-size:12px; color:#9a948a; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><span class="mark"></span>Maquette<span>.</span></div>
+    <div class="navlinks">
+      <a href="#features">Features</a>
+      <a href="#studio">Try the demo</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <button class="navcta">Get started</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">AI Interior &amp; Exterior Designer</div>
+      <h1>Redesign any room — or <em>any facade</em> — before you touch a wall.</h1>
+      <p class="lead">Upload a photo of your space. Pick a style, a floor, a color. Maquette generates a photoreal redesign in seconds — interior, exterior, garden, and everything between.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Try it free</button>
+        <button class="btn-ghost">See examples</button>
+      </div>
+      <div class="stat-row">
+        <div><div class="stat-num">100M+</div><div class="stat-label">Rooms redesigned</div></div>
+        <div><div class="stat-num">50M+</div><div class="stat-label">Users worldwide</div></div>
+        <div><div class="stat-num">4.8★</div><div class="stat-label">App store rating</div></div>
+      </div>
+    </div>
+
+    <div class="slider-card" id="heroSlider">
+      <div class="ba-img ba-after"></div>
+      <div class="ba-clip" id="heroClip">
+        <div class="ba-img ba-before" style="width:200%"></div>
+      </div>
+      <span class="ba-tag before-tag">Before</span>
+      <span class="ba-tag after-tag">After · Scandinavian</span>
+      <div class="ba-handle" id="heroHandle"><div class="grip"><span></span><span></span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span>CHANGE FLOORS</span><span>·</span><span>EXTERIOR DESIGNS</span><span>·</span>
+    <span>REDESIGN YOUR HOME</span><span>·</span><span>REPLACE OBJECTS</span><span>·</span>
+    <span>CHANGE WALL COLOR</span><span>·</span><span>GARDEN DESIGN</span><span>·</span>
+    <span>CHANGE FLOORS</span><span>·</span><span>EXTERIOR DESIGNS</span><span>·</span>
+    <span>REDESIGN YOUR HOME</span><span>·</span><span>REPLACE OBJECTS</span><span>·</span>
+    <span>CHANGE WALL COLOR</span><span>·</span><span>GARDEN DESIGN</span><span>·</span>
+  </div>
+</div>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">What it does</div>
+      <h2>One app, every surface of your home.</h2>
+      <p>Each tool below is a focused, single-tap workflow — built the way the best mobile design apps work, just on the web.</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature"><div class="ficon">🪵</div><div class="fnum">01</div><h3>Change Floors</h3><p>Swap marble, wood, or tile instantly and preview the texture in real lighting.</p></div>
+      <div class="feature"><div class="ficon">🏠</div><div class="fnum">02</div><h3>Reference Home Design</h3><p>Drop in a Pinterest-worthy reference photo and apply its style to your own room.</p></div>
+      <div class="feature"><div class="ficon">🏘️</div><div class="fnum">03</div><h3>Exterior Designs</h3><p>Reimagine your facade, roofline, and siding with full architectural styles.</p></div>
+      <div class="feature"><div class="ficon">✨</div><div class="fnum">04</div><h3>AI Interior Designer</h3><p>The core engine — describe a vibe, get a fully furnished room back.</p></div>
+      <div class="feature"><div class="ficon">🛋️</div><div class="fnum">05</div><h3>Redesign Your Home</h3><p>Full-room regeneration across kitchens, bedrooms, and living spaces.</p></div>
+      <div class="feature"><div class="ficon">🪑</div><div class="fnum">06</div><h3>Replace Objects</h3><p>Select any object — a chair, a rug — and swap it for something new.</p></div>
+      <div class="feature"><div class="ficon">🎨</div><div class="fnum">07</div><h3>Change Wall Color</h3><p>Mask the walls and try a palette without opening a single paint can.</p></div>
+      <div class="feature"><div class="ficon">🌿</div><div class="fnum">08</div><h3>Garden Design</h3><p>Patios, decks, and landscaping — redesigned for your actual yard.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="studio">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Live demo</div>
+      <h2>Try the design studio.</h2>
+      <p>This is a front-end demo — pick a mode and a style, upload a photo (optional), and hit generate to see the interaction flow you'd wire up to a real model.</p>
+    </div>
+
+    <div class="studio">
+      <div class="studio-inner">
+        <div class="studio-panel">
+          <h4>Mode</h4>
+          <div class="mode-toggle">
+            <button class="active" data-mode="interior">Interior</button>
+            <button data-mode="exterior">Exterior</button>
+            <button data-mode="garden">Garden</button>
+          </div>
+
+          <div class="swatch-label">Style</div>
+          <div class="style-chips" id="styleChips">
+            <button class="chip active">Scandinavian</button>
+            <button class="chip">Modern</button>
+            <button class="chip">Coastal</button>
+            <button class="chip">Industrial</button>
+            <button class="chip">Mediterranean</button>
+            <button class="chip">Minimal</button>
+          </div>
+
+          <div class="swatch-label">Accent color</div>
+          <div class="color-row" id="colorRow">
+            <div class="dot active" style="background:#b5613f" data-c="#b5613f"></div>
+            <div class="dot" style="background:#6b7a5e" data-c="#6b7a5e"></div>
+            <div class="dot" style="background:#c9a35a" data-c="#c9a35a"></div>
+            <div class="dot" style="background:#5b6470" data-c="#5b6470"></div>
+            <div class="dot" style="background:#9c5a8f" data-c="#9c5a8f"></div>
+          </div>
+
+          <div class="upload-box" id="uploadBox">
+            <input type="file" id="fileInput" accept="image/*">
+            <span id="uploadLabel">＋ Upload a photo of your room (optional)</span>
+          </div>
+
+          <button class="generate-btn" id="generateBtn">Generate redesign</button>
+        </div>
+
+        <div class="studio-canvas" id="canvas">
+          <span class="canvas-tag" id="canvasTag">Interior · Scandinavian</span>
+          <div class="canvas-placeholder" id="placeholder">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 9.5L12 3l9 6.5V21H3V9.5Z"/><path d="M9 21v-7h6v7"/></svg>
+            <div>Upload a photo or just hit generate<br>to preview a sample redesign.</div>
+          </div>
+          <div class="canvas-img" id="canvasImg" style="opacity:0;"></div>
+          <div class="loading-bar" id="loadingBar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>Your home, every version of it.</h2>
+      <p>This page is a front-end template — wire the "Generate" button to your own image model (Gemini, Stable Diffusion, or Replicate) to make it real.</p>
+      <button class="btn-primary">Start building</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo"><span class="mark"></span>Maquette<span>.</span></div>
+        <p style="font-size:13px; color:#857f74; max-width:240px;">AI interior &amp; exterior design, redesigned for the web.</p>
+      </div>
+      <div class="foot-cols">
+        <div>
+          <h5>Product</h5>
+          <a href="#features">Features</a>
+          <a href="#studio">Demo studio</a>
+          <a href="#pricing">Pricing</a>
+        </div>
+        <div>
+          <h5>Company</h5>
+          <a href="#">About</a>
+          <a href="#">Careers</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Maquette. Template for demonstration purposes.</span>
+      <span>Built with HTML · CSS · JS</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---------- Hero before/after slider ----------
+  const heroSlider = document.getElementById('heroSlider');
+  const heroClip = document.getElementById('heroClip');
+  const heroHandle = document.getElementById('heroHandle');
+  let dragging = false;
+
+  function setSlider(pct){
+    pct = Math.min(98, Math.max(2, pct));
+    heroClip.style.width = pct + '%';
+    heroHandle.style.left = pct + '%';
+  }
+  function pctFromEvent(e){
+    const rect = heroSlider.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    return (x / rect.width) * 100;
+  }
+  heroHandle.addEventListener('mousedown', () => dragging = true);
+  heroHandle.addEventListener('touchstart', () => dragging = true);
+  window.addEventListener('mouseup', () => dragging = false);
+  window.addEventListener('touchend', () => dragging = false);
+  window.addEventListener('mousemove', e => { if(dragging) setSlider(pctFromEvent(e)); });
+  window.addEventListener('touchmove', e => { if(dragging) setSlider(pctFromEvent(e)); });
+  heroSlider.addEventListener('click', e => setSlider(pctFromEvent(e)));
+
+  // ---------- Studio interactions ----------
+  const modeBtns = document.querySelectorAll('.mode-toggle button');
+  const styleChips = document.querySelectorAll('#styleChips .chip');
+  const colorDots = document.querySelectorAll('#colorRow .dot');
+  const canvasTag = document.getElementById('canvasTag');
+  const canvasImg = document.getElementById('canvasImg');
+  const placeholder = document.getElementById('placeholder');
+  const loadingBar = document.getElementById('loadingBar');
+  const generateBtn = document.getElementById('generateBtn');
+  const fileInput = document.getElementById('fileInput');
+  const uploadBox = document.getElementById('uploadBox');
+  const uploadLabel = document.getElementById('uploadLabel');
+
+  let state = { mode: 'Interior', style: 'Scandinavian', color: '#b5613f', uploadedSrc: null };
+
+  function updateTag(){ canvasTag.textContent = `${state.mode} · ${state.style}`; }
+
+  modeBtns.forEach(btn => btn.addEventListener('click', () => {
+    modeBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.textContent;
+    updateTag();
+  }));
+
+  styleChips.forEach(chip => chip.addEventListener('click', () => {
+    styleChips.forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    state.style = chip.textContent;
+    updateTag();
+  }));
+
+  colorDots.forEach(dot => dot.addEventListener('click', () => {
+    colorDots.forEach(d => d.classList.remove('active'));
+    dot.classList.add('active');
+    state.color = dot.dataset.c;
+  }));
+
+  uploadBox.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      state.uploadedSrc = e.target.result;
+      uploadLabel.textContent = '✓ ' + file.name;
+      placeholder.style.display = 'none';
+      canvasImg.style.backgroundImage = `url(${state.uploadedSrc})`;
+      canvasImg.style.filter = 'none';
+      canvasImg.style.opacity = '1';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  generateBtn.addEventListener('click', () => {
+    generateBtn.disabled = true;
+    generateBtn.textContent = 'Generating…';
+    loadingBar.style.width = '0%';
+    requestAnimationFrame(() => { loadingBar.style.width = '100%'; });
+
+    placeholder.style.display = 'none';
+    if(!state.uploadedSrc){
+      // sample gradient "render" so the flow is visible without a real model
+      canvasImg.style.backgroundImage =
+        `linear-gradient(135deg, ${state.color}, #2b2b2b 70%)`;
+    }
+    canvasImg.style.opacity = '0.35';
+    canvasImg.style.filter = 'blur(6px) saturate(0.6)';
+
+    setTimeout(() => {
+      canvasImg.style.opacity = '1';
+      canvasImg.style.filter = 'none';
+      loadingBar.style.width = '0%';
+      generateBtn.disabled = false;
+      generateBtn.textContent = 'Generate redesign';
+    }, 2200);
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@700;800&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --red:#E8341C;
+  --red-dark:#C0280F;
+  --red-light:#FF5C42;
+  --bg:#F8F7F5;
+  --white:#FFFFFF;
+  --navy:#131B2E;
+  --navy-mid:#1E2B45;
+  --gray-1:#F2F1EF;
+  --gray-2:#E4E2DF;
+  --gray-3:#B4B0AA;
+  --gray-4:#78746E;
+  --text:#1A1A1A;
+  --text-muted:#6B6560;
+  --radius:14px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.07);
+  --shadow-md:0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.13);
+  --font-body:'Inter',sans-serif;
+  --font-display:'Sora',sans-serif;
+}
+
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+img{max-width:100%}
